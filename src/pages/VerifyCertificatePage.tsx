@@ -62,6 +62,11 @@ import { ThreeStepIndicator, WorkerProgressBar } from '../components/ui/StepProg
 import { VerifiedArtworkDetailsCard } from '../components/VerifiedArtworkDetailsCard';
 import { VerificationThreeStageCard } from '../components/VerificationThreeStageCard';
 import { TsaTokenPanel } from '../components/TsaTokenPanel';
+import {
+  classifyProofFetchFailure,
+  diagnoseProofInput,
+} from '../core/verify/proofInputGuidance';
+import type { ProofInputIssue, ProofFetchFailure } from '../core/verify/proofInputGuidance';
 import { base64UrlEncode, bytesToHex } from '../core/crypto/sha256';
 import { getStoredDiscordBinding } from '../core/discord/identityLink';
 import {
@@ -178,6 +183,7 @@ export function VerifyCertificatePage() {
   const [result, setResult] = useState<VerificationResult | null>(null);
   const [tsaVerified, setTsaVerified] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [proofGuidance, setProofGuidance] = useState<string | null>(null);
   const [qrInfoNote, setQrInfoNote] = useState<string | null>(null);
   const [recoveryNotice, setRecoveryNotice] = useState<string | null>(null);
 
@@ -320,6 +326,72 @@ export function VerifyCertificatePage() {
     [t.artworkDetails.evidenceHashingBusy, t.artworkDetails.verifyStandaloneError],
   );
 
+  const describeProofIssue = useCallback(
+    (issue: ProofInputIssue): string => {
+      const ja = locale === 'ja';
+      switch (issue.kind) {
+        case 'empty':
+          return ja
+            ? '入力が空です。#proof= リンク、証明トークン、または .chproof.json を貼り付けてください。'
+            : 'Nothing to verify yet. Paste a #proof= link, a proof token, or a .chproof.json file.';
+        case 'whitespace':
+          return ja
+            ? '入力に空白や改行が含まれています。リンク全体を1行で貼り付けてください。'
+            : 'The input contains spaces or line breaks. Paste the whole link on a single line.';
+        case 'remote-image-url':
+          return ja
+            ? 'これは画像ファイルの URL です。検証するには画像をダウンロードし、上の「画像 / 貼り付け」タブにドロップしてください（ブラウザから直接読み込むと CORS で失敗します）。'
+            : 'That is a link to an image file. Download it and drop it on the “Image / Paste” tab instead — fetching it here usually fails on CORS.';
+        case 'remote-page-url':
+          return ja
+            ? 'これは通常の Web ページ URL です。証明リンクは /p/#… または #proof=… の形式です。作品ページに QR がある場合はスキャンも使えます。'
+            : 'That is a regular web page. Proof links look like /p/#… or #proof=…. If the artwork page shows a QR, scanning it works too.';
+        case 'artwork-hash':
+          return ja
+            ? 'これは作品の SHA-256（64桁の16進）です。ハッシュだけでは署名を復元できないため、証明リンクか証明ファイルが必要です。'
+            : 'That is the artwork SHA-256 (64 hex chars). A hash alone cannot rebuild a signature — use the proof link or proof file.';
+        case 'too-long':
+          return ja
+            ? '入力が長すぎます（上限 8,192 文字）。証明ファイルとして読み込んでください。'
+            : 'That input is too long (8,192 characters max). Load it as a proof file instead.';
+        default:
+          return ja ? '入力を確認してください。' : 'Please check the input.';
+      }
+    },
+    [locale],
+  );
+
+  const describeProofFailure = useCallback(
+    (failure: ProofFetchFailure): string => {
+      const ja = locale === 'ja';
+      switch (failure.kind) {
+        case 'offline':
+          return ja
+            ? 'オフラインのためオンライン証明を取得できません。通信が戻ったら再試行するか、証明ファイルを読み込んでください。'
+            : 'You are offline, so the online proof cannot be fetched. Retry when you are back online, or load the proof file.';
+        case 'conflicting':
+          return ja
+            ? '同じ照合キーに複数の異なる証明が公開されています。自動では選びません。作者に直接確認してください。'
+            : 'Several different proofs are published under the same lookup. Nothing was chosen automatically — confirm with the artist directly.';
+        case 'undecryptable':
+          return ja
+            ? '証明は見つかりましたが復号できませんでした。時間をおいて再試行するか、証明ファイルを受け取ってください。'
+            : 'A proof exists but could not be decrypted. Retry later, or ask for the proof file.';
+        case 'not-found':
+          return ja
+            ? 'この照合キーの証明が見つかりませんでした。リンクの綴り、発行元、公開からの経過時間を確認してください。'
+            : 'No proof was found for this lookup. Check the link, who issued it, and how long ago it was published.';
+        case 'network':
+          return ja
+            ? '通信に失敗しました（ネットワークまたは CORS）。接続を確認し、必要なら証明ファイルを読み込んでください。'
+            : 'The request failed (network or CORS). Check your connection, or load the proof file instead.';
+        default:
+          return failure.message;
+      }
+    },
+    [locale],
+  );
+
   const runProofVerify = useCallback(
     async (
       rawProof: string,
@@ -338,6 +410,15 @@ export function VerifyCertificatePage() {
         setStandaloneEvidenceError(t.artworkDetails.verifyStandaloneError);
         return;
       }
+      const issue = diagnoseProofInput(rawProof);
+      if (issue) {
+        setResult(null);
+        setErrorMsg(null);
+        setProofGuidance(describeProofIssue(issue));
+        return;
+      }
+
+      setProofGuidance(null);
       setActiveProofRaw(rawProof);
       setVerifyingProof(true);
       setWorkerProgress({ percent: 12, stage: 'verifying' });
@@ -383,13 +464,23 @@ export function VerifyCertificatePage() {
           suppliedEvidenceFiles,
         );
       } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Failed to verify proof');
+        const failure = classifyProofFetchFailure(err, {
+          online: typeof navigator === 'undefined' ? true : navigator.onLine !== false,
+        });
+        if (failure.kind === 'unknown') {
+          setErrorMsg(failure.message || 'Failed to verify proof');
+        } else {
+          setErrorMsg(null);
+          setProofGuidance(describeProofFailure(failure));
+        }
       } finally {
         setVerifyingProof(false);
         setWorkerProgress(null);
       }
     },
     [
+      describeProofFailure,
+      describeProofIssue,
       evidenceInputRaw,
       recordLog,
       runEvidenceVerification,
@@ -1509,6 +1600,28 @@ export function VerifyCertificatePage() {
           onPasteLink={handleFocusProofLinkInput}
           onScanQr={handleOpenQrScanner}
         />
+      )}
+
+      {proofGuidance && (
+        <div
+          role="alert"
+          data-testid="verify-proof-guidance"
+          className="ga-status-warning rounded-2xl border p-4 sm:p-5 text-sm"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="leading-relaxed break-words">{proofGuidance}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setProofGuidance(null)}
+              className="text-xs font-medium underline underline-offset-4 shrink-0 min-h-[36px] px-2 cursor-pointer"
+            >
+              {locale === 'ja' ? '閉じる' : 'Dismiss'}
+            </button>
+          </div>
+        </div>
       )}
 
       {errorMsg && !snsErrorRecoveryVisible && (

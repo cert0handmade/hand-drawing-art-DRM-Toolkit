@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-12
+
+### Added
+- **Actionable verification guidance instead of one generic error.** `src/core/verify/proofInputGuidance.ts` diagnoses the pasted input before any work starts and classifies fetch failures afterwards:
+  - Input: empty, line breaks inside a link, a **remote image/file URL**, a plain web-page URL, a bare **artwork SHA-256**, or an over-long paste. Each case now names the right next step (e.g. “download it and drop it on the Image/Paste tab — fetching it here fails on CORS”).
+  - Failures: offline, not found, **conflicting publications**, undecryptable events, and network/CORS; only truly unknown errors fall back to the technical alert.
+  - Guidance is shown in its own dismissible `role="alert"` card so the friendly-error mapper cannot rewrite the specific advice back into “Something went wrong”.
+
+### Tests
+- 11 unit tests covering accepted formats, every diagnosis kind, and every failure classification.
+
 ## [1.12.1] - 2026-12-12
 
 ### Tests

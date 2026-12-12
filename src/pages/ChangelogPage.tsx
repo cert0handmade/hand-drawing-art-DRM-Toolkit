@@ -29,10 +29,28 @@ export function ChangelogPage() {
       <div className="space-y-4">
         <section className="ga-card rounded-2xl p-5 sm:p-6 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold ga-text">v1.12.1 — 2026-12-12</h2>
+            <h2 className="text-base font-semibold ga-text">v1.13.0 — 2026-12-12</h2>
             <span className="rounded-full border ga-border-strong ga-surface-subtle px-2.5 py-0.5 text-[11px] font-mono ga-text-accent">
               Current
             </span>
+          </div>
+          <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm ga-text-secondary">
+            <li>
+              {isJa
+                ? '検証の入力ミスを、その場で具体的に案内するように。画像URL・通常のページURL・作品ハッシュ・空白混入などを判別し、正しい次の操作を示します。'
+                : 'Verification input mistakes are now diagnosed specifically: image URLs, plain page URLs, a bare artwork hash, and stray whitespace each get the correct next step.'}
+            </li>
+            <li>
+              {isJa
+                ? '取得失敗も「オフライン／見つからない／複数の競合した証明／復号不可／通信・CORS」に分類し、汎用エラーに潰さないようにしました。'
+                : 'Fetch failures are classified as offline, not found, conflicting publications, undecryptable, or network/CORS instead of collapsing into one generic error.'}
+            </li>
+          </ul>
+        </section>
+
+        <section className="ga-card rounded-2xl p-5 sm:p-6 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold ga-text">v1.12.1 — 2026-12-12</h2>
           </div>
           <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm ga-text-secondary">
             <li>
