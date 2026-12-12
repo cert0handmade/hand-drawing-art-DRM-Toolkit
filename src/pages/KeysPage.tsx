@@ -24,6 +24,8 @@ import { HelpTip } from '../components/HelpTip';
 import { useAppPreferences } from '../components/useAppPreferences';
 import { QrMatrixSvg } from '../components/QrMatrixSvg';
 import { KeyBackupChecklistCard } from '../components/KeyBackupChecklistCard';
+import { DeleteKeyDialog } from '../components/DeleteKeyDialog';
+import type { DeleteKeyTarget } from '../components/DeleteKeyDialog';
 import { SimpleKeysCard } from '../components/SimpleKeysCard';
 import { AdvancedSettings } from '../components/ui/AdvancedSettings';
 import { FriendlyErrorAlert } from '../components/ui/FriendlyErrorAlert';
@@ -429,10 +431,12 @@ function AdvancedKeysPage() {
     }
   };
 
+  const [deleteTarget, setDeleteTarget] = useState<DeleteKeyTarget | null>(null);
+
   const handleDeleteAuthorKey = async (id: string) => {
-    if (!window.confirm(t.keys.deleteConfirm)) return;
     await deleteAuthorKey(id);
     if (pendingBackup?.keyId === id) setPendingBackup(null);
+    setDeleteTarget(null);
     await refreshAll();
   };
 
@@ -1279,7 +1283,16 @@ function AdvancedKeysPage() {
 
                     <button
                       type="button"
-                      onClick={() => handleDeleteAuthorKey(k.id)}
+                      onClick={() =>
+                        setDeleteTarget({
+                          id: k.id,
+                          label: k.label,
+                          fingerprintShort: k.fingerprintShort,
+                          hasBackupDownloaded: k.hasBackupDownloaded,
+                          hasBackupVerified: k.hasBackupVerified,
+                          lastBackupAt: k.lastBackupAt ?? null,
+                        })
+                      }
                       className="ga-status-error inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium min-h-[44px] max-w-full whitespace-normal text-center cursor-pointer hover:opacity-90"
                     >
                       <Trash2 className="h-3.5 w-3.5 shrink-0" />
@@ -2074,6 +2087,12 @@ function AdvancedKeysPage() {
           </form>
         </div>
       </AdvancedSettings>
+      <DeleteKeyDialog
+        open={deleteTarget !== null}
+        target={deleteTarget}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteAuthorKey}
+      />
     </div>
   );
 }

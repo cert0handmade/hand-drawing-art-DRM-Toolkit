@@ -70,8 +70,8 @@ export function KeyBackupChecklistCard({
           </h3>
           <p className="text-xs ga-text-secondary leading-relaxed">
             {isJa
-              ? '秘密鍵を紛失すると復旧できません。また、公開鍵を自分のプロフィールに載せておくことで、検証者が「作者本人の鍵か」を確認できるようになります。'
-              : 'Lost private keys cannot be recovered. Publishing your public key on your profile lets verifiers confirm that a signature belongs to you.'}
+              ? '秘密鍵を紛失すると復旧できません（パスフレーズも同様です）。ブラウザのデータ削除や端末の故障で保存領域が消えることもあるため、バックアップは端末外に置いてください。公開鍵をプロフィールに載せておくと、検証者が「作者本人の鍵か」を確認できます。'
+              : 'Lost private keys (or passphrases) cannot be recovered. Browsers can also clear site storage, so keep backups off this device. Publishing your public key on your profile lets verifiers confirm a signature belongs to you.'}
           </p>
         </div>
       </div>

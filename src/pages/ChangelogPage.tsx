@@ -29,10 +29,28 @@ export function ChangelogPage() {
       <div className="space-y-4">
         <section className="ga-card rounded-2xl p-5 sm:p-6 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold ga-text">v1.11.0 — 2026-12-12</h2>
+            <h2 className="text-base font-semibold ga-text">v1.12.0 — 2026-12-12</h2>
             <span className="rounded-full border ga-border-strong ga-surface-subtle px-2.5 py-0.5 text-[11px] font-mono ga-text-accent">
               Current
             </span>
+          </div>
+          <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm ga-text-secondary">
+            <li>
+              {isJa
+                ? '鍵の削除を確認ダイアログ方式に変更。バックアップの有無・最終エクスポート・指紋を表示し、理解のチェックなしでは削除ボタンが押せません。'
+                : 'Key deletion now uses a confirmation dialog showing backup status, last export, and fingerprint; the destructive button stays disabled until acknowledged.'}
+            </li>
+            <li>
+              {isJa
+                ? 'パスフレーズとバックアップの両方を失うと誰も復旧できないこと、ブラウザによる保存領域の削除リスクを明記。'
+                : 'States plainly that losing both the passphrase and the backup makes recovery impossible, and warns that browsers can clear site storage.'}
+            </li>
+          </ul>
+        </section>
+
+        <section className="ga-card rounded-2xl p-5 sm:p-6 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold ga-text">v1.11.0 — 2026-12-12</h2>
           </div>
           <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm ga-text-secondary">
             <li>

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-12
+
+### Added
+- **Guarded key deletion.** “Delete Key” no longer uses a native `confirm()`. A dialog now shows the key label, fingerprint and **backup status** (last export time, or an explicit “no backup export recorded”), states that past signatures stay valid but nothing can be signed with the key again, and keeps the destructive button disabled until the artist acknowledges it. Escape/Tab focus is trapped and restored by `useAccessibleModal`.
+- **Passphrase loss is stated plainly.** The .chkey.json hint now says that losing both the passphrase and the backup means nobody — including the maintainer — can recover the key.
+- **Storage-loss warning.** The backup checklist notes that browsers can clear site storage or a device can fail, so backups must live off-device.
+
+### Tests
+- 4 new component tests for the delete dialog (acknowledgement gate, missing-backup warning, export-record state, label/fingerprint display).
+
 ## [1.11.0] - 2026-12-12
 
 ### Added

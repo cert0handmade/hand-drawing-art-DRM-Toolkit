@@ -489,7 +489,8 @@ const enSimple: SimpleTranslations = {
     nameHint: 'Use a pen name, not your real name or school name.',
     passLabel: 'Backup passphrase',
     passPlaceholder: 'At least 8 characters',
-    passHint: '12 characters or more is safer. You will need this to restore the key.',
+    passHint:
+      '12 characters or more is safer. You will need this to restore the key — if you lose both the passphrase and the backup file, the key cannot be recovered by anyone, including us.',
     passShow: 'Show passphrase',
     passHide: 'Hide passphrase',
     createBtn: 'Create my key',
@@ -836,7 +837,8 @@ const jaSimple: SimpleTranslations = {
     nameHint: '本名や学校名ではなく、ペンネームを使ってください。',
     passLabel: 'バックアップ用パスフレーズ',
     passPlaceholder: '8文字以上',
-    passHint: '12文字以上がおすすめです。鍵を復元するときに必要になります。',
+    passHint:
+      '12文字以上がおすすめです。鍵を復元するときに必要になります。パスフレーズとバックアップの両方を失うと、運営者を含め誰も鍵を復旧できません。',
     passShow: 'パスフレーズを表示',
     passHide: 'パスフレーズを隠す',
     createBtn: '鍵をつくる',
