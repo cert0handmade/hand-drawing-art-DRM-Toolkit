@@ -204,9 +204,14 @@ test.describe('Certified Handmade E2E suite', () => {
     expect(backupJson.format).toBe('certified-handmade-key-backup');
     await expect(page.getByTestId('keys-unbacked-alert')).toBeHidden();
 
-    // Delete key, then restore from backup file
-    page.once('dialog', (dialog) => dialog.accept());
+    // Delete key through the guarded dialog (backup status + acknowledgement),
+    // then restore from the backup file.
     await page.getByRole('button', { name: 'Delete Key' }).click();
+    await expect(page.getByTestId('delete-key-dialog')).toBeVisible();
+    await expect(page.getByTestId('delete-key-confirm-btn')).toBeDisabled();
+    await page.getByTestId('delete-key-ack-checkbox').check();
+    await expect(page.getByTestId('delete-key-confirm-btn')).toBeEnabled();
+    await page.getByTestId('delete-key-confirm-btn').click();
     await expect(page.getByTestId('author-key-card')).toHaveCount(0);
 
     await page.getByTestId('restore-file-input').setInputFiles(backupPath);
