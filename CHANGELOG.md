@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-12
+
+### Tests
+- The `/keys` lifecycle E2E now drives the guarded delete dialog (assert the confirm button starts disabled, acknowledge, then delete) instead of accepting a native `confirm()` that no longer exists.
+
 ## [1.12.0] - 2026-12-12
 
 ### Added
